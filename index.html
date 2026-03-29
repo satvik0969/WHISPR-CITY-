@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1A1A1D" />
+  <meta name="description" content="Whispr City – Location-based anonymous storytelling" />
+  <title>Whispr City</title>
+
+  <!-- Google Maps (loaded async with callback) -->
+  <script>
+    function initGoogleMaps() {
+      window._googleMapsReady = true;
+      document.dispatchEvent(new Event('googlemapsready'));
+    }
+  </script>
+  <script
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initGoogleMaps&libraries=places"
+    async
+    defer
+  ></script>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== Map View ===== -->
+    <section id="map-view" class="view" role="main" aria-label="Map">
+      <div id="map-container"></div>
+      <button id="locate-btn" aria-label="Center map on my location" title="My location">📍</button>
+    </section>
+
+    <!-- ===== Record / Post View ===== -->
+    <section id="record-view" class="view hidden" role="main" aria-label="Post a story">
+      <div class="record-header">
+        <h2>Share a Whisper</h2>
+        <p>Anonymous · Location-based</p>
+      </div>
+
+      <div class="mode-toggle" role="tablist" aria-label="Story type">
+        <button id="mode-voice" class="mode-btn active" role="tab" aria-selected="true">🎙 Voice</button>
+        <button id="mode-text"  class="mode-btn"        role="tab" aria-selected="false">✍ Text</button>
+      </div>
+
+      <!-- Voice Panel -->
+      <div id="voice-panel" class="voice-panel" role="tabpanel">
+        <div class="waveform" aria-hidden="true">
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+          <div class="waveform-bar"></div>
+        </div>
+
+        <div class="record-btn-wrap">
+          <button id="record-btn" aria-label="Start recording">🎙</button>
+          <span id="record-status">Tap to record</span>
+          <span id="record-timer">0:00</span>
+        </div>
+
+        <div id="audio-preview" aria-live="polite"></div>
+      </div>
+
+      <!-- Text Panel -->
+      <div id="text-panel" class="text-panel hidden" role="tabpanel">
+        <textarea
+          id="story-text"
+          placeholder="What's happening around you? Share anonymously…"
+          aria-label="Your story"
+          maxlength="500"
+        ></textarea>
+        <span id="char-counter" aria-live="polite">0 / 500</span>
+      </div>
+
+      <button id="post-story-btn" class="post-btn" type="button">Post Whisper 🌙</button>
+    </section>
+
+    <!-- ===== Discover View ===== -->
+    <section id="discover-view" class="view hidden" role="main" aria-label="Discover stories">
+      <div class="discover-header">
+        <h2>Nearby Whispers</h2>
+        <div class="sort-controls">
+          <button id="sort-newest" class="sort-btn active" aria-pressed="true">New</button>
+          <button id="sort-closest" class="sort-btn" aria-pressed="false">Close</button>
+        </div>
+      </div>
+      <div id="discover-feed" role="list" aria-label="Story feed"></div>
+    </section>
+
+    <!-- ===== Profile View ===== -->
+    <section id="profile-view" class="view hidden" role="main" aria-label="Profile">
+      <div class="profile-header">
+        <h2>My Profile</h2>
+        <p>Anonymous · Your whispers live here</p>
+      </div>
+
+      <h3 class="section-title">My Stories</h3>
+      <div id="my-stories-list" role="list"></div>
+
+      <h3 class="section-title">Settings</h3>
+      <div class="settings-section">
+        <div class="setting-row">
+          <label class="setting-label" for="theme-toggle">Dark Mode</label>
+          <label class="toggle">
+            <input type="checkbox" id="theme-toggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label class="setting-label" for="radius-input">Discovery Radius (km)</label>
+          <input type="number" id="radius-input" min="1" max="50" value="5" aria-label="Discovery radius in kilometers" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Bottom Navigation ===== -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="map-view" aria-label="Map view">
+        <span class="nav-icon">🗺️</span>
+        <span>Map</span>
+      </button>
+      <button class="nav-btn" data-view="record-view" aria-label="Post a story">
+        <span class="nav-icon">🎙</span>
+        <span>Post</span>
+      </button>
+      <button class="nav-btn" data-view="discover-view" aria-label="Discover stories">
+        <span class="nav-icon">🔍</span>
+        <span>Discover</span>
+      </button>
+      <button class="nav-btn" data-view="profile-view" aria-label="Your profile">
+        <span class="nav-icon">👤</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+  </div><!-- /#app -->
+
+  <!-- ===== Story Modal ===== -->
+  <div id="story-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Story detail" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <div id="modal-type" class="modal-title"></div>
+          <div class="modal-meta">
+            <span id="modal-distance"></span>
+            <span id="modal-time"></span>
+          </div>
+        </div>
+        <button class="modal-close-btn" aria-label="Close story">✕</button>
+      </div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ===== Mood Vote Modal ===== -->
+  <div id="mood-vote-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Vote for neighborhood mood" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title">How's the vibe? 🌆</div>
+        <button class="modal-close-btn" aria-label="Close mood vote">✕</button>
+      </div>
+      <p class="emoji-grid-label">Pick an emoji to vote for your neighborhood's current mood</p>
+      <div class="emoji-grid-container">
+        <div id="emoji-grid" role="group" aria-label="Emoji mood options"></div>
+      </div>
+      <div id="vote-summary" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ===== Floating Mood Widget ===== -->
+  <div id="mood-widget" role="button" tabindex="0" aria-label="Neighborhood mood – tap to vote">
+    <span class="mood-label">Vibe</span>
+    <span id="mood-display">😶</span>
+  </div>
+
+  <!-- ===== Loading Overlay ===== -->
+  <div id="loading-overlay" role="status" aria-label="Loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <span class="loading-text">Loading Whispr City…</span>
+  </div>
+
+  <!-- ===== Toast Container ===== -->
+  <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
