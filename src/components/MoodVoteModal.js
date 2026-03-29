@@ -1,7 +1,20 @@
 import { postMoodVote, getMoodVotes, hasUserVotedToday } from '../services/firestore.js';
 import { showToast } from '../main.js';
 
-const EMOJIS = ['😊', '😢', '😡', '😰', '😴', '🎉', '🤔', '😎', '😭', '🔥', '💪', '🙏'];
+const EMOJIS = [
+  { emoji: '😊', label: 'happy' },
+  { emoji: '😢', label: 'sad' },
+  { emoji: '😡', label: 'angry' },
+  { emoji: '😰', label: 'anxious' },
+  { emoji: '😴', label: 'tired' },
+  { emoji: '🎉', label: 'celebrating' },
+  { emoji: '🤔', label: 'thoughtful' },
+  { emoji: '😎', label: 'cool' },
+  { emoji: '😭', label: 'crying' },
+  { emoji: '🔥', label: 'on fire' },
+  { emoji: '💪', label: 'strong' },
+  { emoji: '🙏', label: 'grateful' }
+];
 
 let currentNeighborhood = null;
 let currentUserId = null;
@@ -101,8 +114,8 @@ export async function submitVote(emoji) {
 }
 
 export function renderEmojiGrid() {
-  return EMOJIS.map(emoji =>
-    `<button class="emoji-btn" data-emoji="${emoji}" aria-label="Vote ${emoji}">${emoji}</button>`
+  return EMOJIS.map(({ emoji, label }) =>
+    `<button class="emoji-btn" data-emoji="${emoji}" aria-label="Vote ${label} ${emoji}">${emoji}</button>`
   ).join('');
 }
 

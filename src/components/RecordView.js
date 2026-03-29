@@ -11,6 +11,7 @@ let recordingTimer = null;
 let currentMode = 'voice';
 let isRecording = false;
 let waveformInterval = null;
+let pendingAudioBlob = null;
 
 export function init() {
   setupModeToggle();
@@ -170,8 +171,7 @@ function showAudioPreview(blob) {
   if (!preview) return;
   const url = URL.createObjectURL(blob);
   preview.innerHTML = `<audio controls src="${url}" class="audio-player"></audio>`;
-  preview.dataset.blob = 'pending';
-  preview._blob = blob;
+  pendingAudioBlob = blob;
 }
 
 export function setupTextMode() {
@@ -205,12 +205,11 @@ async function handleSubmit() {
   const location = await getCurrentLocation();
 
   if (currentMode === 'voice') {
-    const preview = document.getElementById('audio-preview');
-    if (!preview || !preview._blob) {
+    if (!pendingAudioBlob) {
       showToast('Please record a voice message first.');
       return;
     }
-    await uploadAndPost({ type: 'voice', blob: preview._blob }, location);
+    await uploadAndPost({ type: 'voice', blob: pendingAudioBlob }, location);
   } else {
     const text = document.getElementById('story-text')?.value?.trim();
     if (!text) {
@@ -256,6 +255,7 @@ function resetForm() {
   const preview = document.getElementById('audio-preview');
   if (textarea) textarea.value = '';
   if (counter) counter.textContent = `0 / ${MAX_TEXT_LENGTH}`;
-  if (preview) { preview.innerHTML = ''; preview._blob = null; }
+  if (preview) { preview.innerHTML = ''; }
+  pendingAudioBlob = null;
   switchMode('voice');
 }
